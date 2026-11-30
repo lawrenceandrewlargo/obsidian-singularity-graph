@@ -1,9 +1,9 @@
 {
   "id": "obsidian-singularity-graph",
   "name": "Singularity Graph",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "minAppVersion": "1.5.0",
-  "description": "Local read-only orbital visualization of existing note relationships.",
+  "description": "Interactive local-first knowledge atlas with procedural black holes and six graph modes.",
   "author": "Singularity Graph contributors",
   "isDesktopOnly": true
 }

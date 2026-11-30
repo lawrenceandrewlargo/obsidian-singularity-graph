@@ -1,11 +1,20 @@
 # Security policy
 
-This project is a prototype. Do not install it in a real vault until a reviewed build exists.
+This is a personal-use, desktop Obsidian plugin with public source. Native plugins execute with application privileges: code-level safeguards are not an operating-system sandbox, and enabling community plugins still triggers Obsidian's trust warning.
 
-Runtime design: no network access, shell execution, filesystem traversal outside the selected vault, remote code loading, telemetry, or vault content writes. Settings may be stored through Obsidian's plugin settings API only.
+## Runtime permissions
 
-A native Obsidian plugin is not a sandbox. These are implementation and review requirements, not enforced OS permissions.
+- Read current-vault Markdown paths and resolved link metadata.
+- Open an existing note only after an explicit selection/open action.
+- Store validated visual settings via Obsidian's plugin settings API.
+- Read only the Graphify JSON file explicitly selected by the user; keep the normalized import in memory.
 
-Use a synthetic test vault. Audit dependencies and bundled output; test for unexpected filesystem changes and outbound traffic. Require explicit owner approval before installation in a real vault.
+## Prohibited
 
-Never commit private vault data, credentials, private paths, logs or screenshots containing personal information. Report security issues without including secrets or vault contents.
+No note content reads or writes, rename/delete, arbitrary path traversal, direct filesystem or shell APIs, runtime network calls, telemetry, external resources, dynamic remote code or auto-update. No persistence of imported graph data or note identities. Opening notes may change normal Obsidian workspace state.
+
+## Verification and residual risk
+
+Unit tests, source allowlist checks and browser integration tests are safeguards, not a formal independent security audit. Test in a disposable synthetic vault first; back up any real vault before installing. Verify the exact built artifact against the SHA-256 manifest. Do not install third-party community plugins merely to use this project.
+
+Never commit actual vaults, Graphify exports, credentials, private paths or screenshots of real data. Report security issues without including secrets or note contents. Uninstall by disabling the plugin and removing its own plugin folder, not by deleting the vault.

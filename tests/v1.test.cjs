@@ -1,0 +1,32 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");
+const {parseGraphify}=require("../src/importer.cjs");
+const {settings,MODES}=require("../src/settings.cjs");
+const {createScene,selectGraph,project,camera,nearest}=require("../src/scene.cjs");
+test("Graphify node-link export retains only validated graph data",()=>{
+ const g=parseGraphify(JSON.stringify({nodes:[{id:1,label:"<script>",community:0,source_file:"private/path"},{id:"2",label:"Two",community:2},{id:1},{id:{}}],links:[{source:1,target:"2",weight:3},{source:1,target:"bad"},{source:1,target:1}]}));
+ assert.equal(g.nodes.length,2);assert.equal(g.nodes[0].label,"<script>");assert.equal(g.nodes[0].folder,"0");assert.equal(g.nodes[0].source_file,undefined);
+ assert.deepEqual(g.edges,[{source:"graphify:1",target:"graphify:2",weight:3}]);
+});
+test("Graphify invalid and oversized data rejected",()=>{
+ for(const x of ["bad","{}",'{"nodes":[],"links":[]}',JSON.stringify({nodes:Array(10001).fill({id:1}),links:[]})])assert.throws(()=>parseGraphify(x));
+});
+test("settings allowlist excludes unknown data and clamps values",()=>{
+ const s=settings({quality:"__proto__",mode:"evil",speed:50,motion:false,private:"x",labels:"false"});
+ assert.equal(s.quality,"balanced");assert.equal(s.mode,"singularity");assert.equal(s.speed,2);assert.equal(s.motion,false);assert.equal(s.labels,true);assert.equal(s.private,undefined);
+});
+const nodes=Array.from({length:200},(_,i)=>({id:i+".md",label:"Node "+i,folder:i%2?"A":"B",degree:i%10}));
+const edges=nodes.slice(1).map((n,i)=>({source:nodes[i].id,target:n.id,weight:1}));
+test("search and render caps preserve valid edge endpoints",()=>{
+ const g=selectGraph({nodes,edges},"Node","",10,3,"0.md");
+ assert.equal(g.matched,200);assert.equal(g.nodes.length,10);assert.equal(g.nodes[0].id,"0.md");assert.ok(g.edges.length<=3);
+ const ids=new Set(g.nodes.map(n=>n.id));assert.ok(g.edges.every(e=>ids.has(e.source)&&ids.has(e.target)));
+ assert.equal(selectGraph({nodes,edges},"","A",200,200).nodes.length,100);
+});
+test("all modes deterministic with finite projected positions, zoom and hit testing",()=>{
+ for(const mode of MODES){
+  const scene=createScene(nodes,mode);assert.deepEqual(scene,createScene(nodes,mode));
+  const p=project(scene,camera(),1000,700,2,mode);assert.ok(p.every(n=>Number.isFinite(n.sx)&&Number.isFinite(n.sy)&&n.size>0));
+  const first=p[0];assert.ok(nearest(p,first.sx,first.sy));
+ }
+});
