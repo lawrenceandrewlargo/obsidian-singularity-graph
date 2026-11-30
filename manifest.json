@@ -1,0 +1,9 @@
+{
+  "id": "obsidian-singularity-graph",
+  "name": "Singularity Graph",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Local read-only orbital visualization of existing note relationships.",
+  "author": "Singularity Graph contributors",
+  "isDesktopOnly": true
+}

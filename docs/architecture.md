@@ -1,11 +1,9 @@
-# Proposed architecture
+# Architecture
 
-Status: proposed, not implemented.
+M0: a separate desktop Obsidian graph view using supported metadata cache and workspace APIs. The renderer receives a node/edge snapshot and does not access vault or filesystem APIs.
 
-A separate native Obsidian graph view using a minimal adapter over the supported metadata cache and workspace APIs. The renderer receives a sanitized node/edge snapshot; the renderer must not access vault or filesystem APIs.
+Components: metadata adapter, graph model, deterministic layout, Canvas 2D renderer and view lifecycle. The only external runtime import is Obsidian. Build uses Node built-ins and a fixed local module allowlist.
 
-Components: metadata adapter, graph model, layout, renderer, settings, lifecycle/resource cleanup, security verification.
+Black Hole mode is the initial visual goal. Three.js and TypeScript remain candidate technologies for later milestones; dependency selection must be reviewed. The current static Canvas 2D renderer has no animation loop.
 
-Black Hole mode is the initial visual goal. Three.js and TypeScript are candidate technologies; dependencies and versions remain subject to review. Provide a non-WebGL fallback and pause rendering when hidden.
-
-Test in a disposable synthetic vault. Assess data integrity, network activity, dependency risk and memory/GPU performance before any real-vault installation.
+Test in a disposable synthetic vault. Assess data integrity, network activity, dependency risk and memory/GPU performance before any real-vault installation. See m0.md for limitations.
