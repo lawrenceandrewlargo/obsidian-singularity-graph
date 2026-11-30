@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 — camera and connection interaction
+
+- Black hole accretion disk orientation follows graph camera yaw and pitch in WebGL and Canvas fallback.
+- Clicking empty graph space or pressing Escape clears selection and highlighted relationships.
+- Selected-node connections by default; optional All connections toggle preserves the old overview.
+
 ## 1.0.0 — first personal-use build
 
 - Native custom graph view with live read-only metadata and existing-note navigation.

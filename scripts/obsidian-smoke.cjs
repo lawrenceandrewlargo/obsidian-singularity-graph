@@ -84,7 +84,7 @@ async function main(){
   report.checks.push("native visualization settings");
   const prefFile=path.join(vault,".obsidian","plugins",id,"data.json");
   await until(()=>fs.existsSync(prefFile),"native settings write",5000);
-  const prefs=JSON.parse(fs.readFileSync(prefFile,"utf8"));assert.equal(prefs.mode,"galaxy");assert.ok(Object.keys(prefs).every(k=>["mode","quality","motion","speed","edges","labels","glow"].includes(k)));
+  const prefs=JSON.parse(fs.readFileSync(prefFile,"utf8"));assert.equal(prefs.mode,"galaxy");assert.ok(Object.keys(prefs).every(k=>["mode","quality","motion","speed","edges","allEdges","labels","glow"].includes(k)));
   report.checks.push("only allowlisted settings persisted");
   const newNote=path.join(vault,"Synthetic Event Test.md");fs.writeFileSync(newNote,"# Synthetic Event Test\n");
   await checked("(()=>{const a=[...document.querySelectorAll('.osg-tab')].find(b=>b.textContent==='Explore');a.click();const s=document.querySelector('.osg-search');s.value='';s.dispatchEvent(new Event('input',{bubbles:true}));return true;})()");

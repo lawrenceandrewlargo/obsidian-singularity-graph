@@ -30,3 +30,13 @@ test("all modes deterministic with finite projected positions, zoom and hit test
   const first=p[0];assert.ok(nearest(p,first.sx,first.sy));
  }
 });
+
+test("disk orientation changes with yaw and pitch while remaining finite",()=>{
+ const {diskOrientation}=require("../src/scene.cjs");
+ const base=camera(),a=diskOrientation(base);
+ const b=diskOrientation({...base,yaw:1,pitch:.25});
+ assert.ok(Math.abs(a.angle-b.angle)>.05);
+ assert.ok(Math.abs(a.aspect-b.aspect)>.05);
+ for(let i=0;i<100;i++){const v=diskOrientation({...base,yaw:i*.2,pitch:.08+i*.014});assert.ok(Number.isFinite(v.angle)&&v.aspect>=.075&&v.aspect<=1);}
+ assert.equal(settings({}).allEdges,false);assert.equal(settings({allEdges:true}).allEdges,true);
+});

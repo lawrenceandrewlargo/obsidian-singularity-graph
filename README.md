@@ -2,11 +2,12 @@
 
 A local-first, interactive knowledge atlas for desktop Obsidian, with an animated procedural black hole and six visualization modes.
 
-**Version 1.0.0 — first personal-use build.** The browser preview, automated checks and isolated native Obsidian functional tests pass. Review the verification report before enabling the plugin in any real vault.
+**Version 1.1.0 — interactive black hole and selection improvements.** The browser preview, automated checks and isolated native Obsidian functional tests pass. Review the verification report before enabling the plugin in any real vault.
 
 ## Features
 
 - Singularity (WebGL black-hole shader), Galaxy, Solar System, Constellation, Neural Network and Cyberspace.
+- Camera-responsive accretion disk; click empty space or press Escape to clear selected connections. All connections are optional in Appearance.
 - 3D coordinate layouts projected with an interactive perspective camera, rotating orbits, drag/pan/zoom, camera focus, keyboard navigation, and note selection.
 - Read-only live vault metadata, note search, folder filters, linked-neighbor details and click-to-open existing notes.
 - Offline import of a user-selected Graphify node-link JSON export. Imported nodes never open files.

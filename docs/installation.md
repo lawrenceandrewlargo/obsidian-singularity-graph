@@ -12,7 +12,7 @@ On Windows, npm run package:windows generates a versioned Singularity-Demo-Vault
 2. Confirm you are in the disposable demo vault, not your personal vault.
 3. Settings > Community plugins: if you accept the native-plugin trust warning for this disposable vault, enable community plugins. Enable only Singularity Graph.
 4. Click the orbit ribbon icon or run the command Singularity Graph: Open graph.
-5. Drag to rotate; Shift-drag to pan; mouse wheel to zoom. Select a star or search result, then choose Open note or Focus star. Double-click a vault node to open it.
+5. Drag to rotate; Shift-drag to pan; mouse wheel to zoom. Select a star or search result, then choose Open note or Focus star. Double-click a vault node to open it. Click empty space or press Escape to clear selection and highlighted connections. Enable All connections in Appearance if desired.
 6. Explore and Appearance tabs contain filtering, Graphify import and visual controls. Graphify import reads an explicitly selected graphify-out/graph.json file, without running Graphify.
 7. Disable the plugin when finished. Restricted mode can be re-enabled.
 

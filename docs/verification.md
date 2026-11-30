@@ -21,3 +21,7 @@ Run npm run verify, npm run test:browser, npm run package:windows and npm run te
 This is a tested first personal-use build, not a security certification. No independent external security audit has been performed. FPS values are target settings, not guaranteed measurements. Mobile, very large real vaults, extended hardware profiling, future Obsidian versions and Graphify schema variants have not been certified. Personal vault installation is deliberately left to the owner's chosen vault after backup and trust review.
 
 The official custom-view lifecycle is documented at https://docs.obsidian.md/plugins/guides/lifecycle-management. Graphify's node-link exports use graphify-out/graph.json and links; see https://github.com/Graphify-Labs/graphify/blob/v8/graphify/export.py.
+
+## 1.1.0 interaction update
+
+13/13 unit tests, 21/21 browser checks and 9/9 isolated native Obsidian checks passed. Browser checks use actual mouse drag and empty-space clicks, inspect WebGL orientation uniforms and Canvas rotation, and verify selected-only connections, Escape deselection and opt-in all connections. The final browser and native checks observed zero page HTTP(S) requests or uncaught runtime exceptions; all 96 original synthetic note hashes remained unchanged. No existing personal vault was modified.

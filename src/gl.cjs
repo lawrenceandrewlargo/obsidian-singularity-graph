@@ -8,6 +8,7 @@ uniform vec2 center;
 uniform float time;
 uniform float zoom;
 uniform float strength;
+uniform vec3 orientation;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
 void main(){
@@ -20,9 +21,10 @@ void main(){
  vec2 tiny=bend*vec2(290.,290.);float dust=step(.993,hash(floor(tiny)+4.))*(1.-smoothstep(.02,.22,length(fract(tiny)-.5)));
  float cloud=noise(bend*7.+vec2(2.3,-1.2))*noise(bend*13.);
  vec3 col=vec3(.022,.032,.066)+vec3(.045,.026,.10)*cloud+vec3(.65,.77,1.)*stars+vec3(.28,.34,.50)*dust;
- float a=-.34; vec2 q=mat2(cos(a),-sin(a),sin(a),cos(a))*p;
- float er=length(vec2(q.x,q.y/.33));
- float ang=atan(q.y/.33,q.x);
+ float a=orientation.x; vec2 q=vec2(cos(a)*p.x-sin(a)*p.y,sin(a)*p.x+cos(a)*p.y);
+ float flatten=max(.075,orientation.y);
+ float er=length(vec2(q.x,q.y/flatten));
+ float ang=atan(q.y/flatten,q.x)-orientation.z;
  float bands=sin(er*260.+noise(vec2(ang*5.,er*70.-time))*5.-time*2.)*.5+.5;
  float disk=smoothstep(.085,.101,er)*(1.-smoothstep(.16,.28,er))*(.45+.55*bands);
  float hot=exp(-abs(er-.126)*65.);
@@ -46,12 +48,12 @@ function createGL(canvas){
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error("Shader link failed");
   buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const attr=gl.getAttribLocation(program,"position");
-  const u=Object.fromEntries(["resolution","center","time","zoom","strength"].map(k=>[k,gl.getUniformLocation(program,k)]));
-  return {draw(w,h,x,y,t,z,glow){
+  const u=Object.fromEntries(["resolution","center","time","zoom","strength","orientation"].map(k=>[k,gl.getUniformLocation(program,k)]));
+  return {draw(w,h,x,y,t,z,glow,disk){
     if(gl.isContextLost())return false;
     gl.viewport(0,0,w,h);gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
     gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0);
-    gl.uniform2f(u.resolution,w,h);gl.uniform2f(u.center,x,h-y);gl.uniform1f(u.time,t);gl.uniform1f(u.zoom,z);gl.uniform1f(u.strength,glow?1:.45);
+    gl.uniform2f(u.resolution,w,h);gl.uniform2f(u.center,x,h-y);gl.uniform1f(u.time,t);gl.uniform1f(u.zoom,z);gl.uniform1f(u.strength,glow?1:.45);gl.uniform3f(u.orientation,disk.angle,disk.aspect,disk.phase);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return true;
   },dispose};
  }catch{dispose();return null;}

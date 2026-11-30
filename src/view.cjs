@@ -23,9 +23,9 @@ function mountView(root,api){
  const panelToggle=button("Controls",()=>{root.classList.toggle("osg-panel-hidden");panelToggle.setAttribute("aria-expanded",String(!root.classList.contains("osg-panel-hidden")));request();});
  panelToggle.setAttribute("aria-expanded","true");actions.append(local,panelToggle);header.append(brand,actions);
  const main=element("div","osg-main"),stage=element("div","osg-stage"),back=element("canvas","osg-back"),canvas=element("canvas","osg-canvas");
- back.setAttribute("aria-hidden","true");canvas.tabIndex=0;canvas.setAttribute("aria-label","Interactive knowledge graph. Arrow keys rotate, plus and minus zoom, Home resets view.");
+ back.setAttribute("aria-hidden","true");canvas.tabIndex=0;canvas.setAttribute("aria-label","Interactive knowledge graph. Arrow keys rotate, plus and minus zoom, Home resets view, Escape clears selection.");
  stage.append(back,canvas);
- const hud=element("div","osg-hud"),modeText=element("div","osg-mode"),count=element("div","osg-count"),hint=element("div","osg-hint","Drag to rotate · Shift-drag to pan · Scroll to zoom");
+ const hud=element("div","osg-hud"),modeText=element("div","osg-mode"),count=element("div","osg-count"),hint=element("div","osg-hint","Drag to rotate · Shift-drag to pan · Scroll to zoom · Click space to clear");
  hud.append(modeText,count);stage.append(hud,hint);
  const nav=element("div","osg-nav");
  const unfocus=()=>{focusId=null;focusAnimating=false;};
@@ -45,7 +45,7 @@ function mountView(root,api){
  const speedLabel=element("span","osg-muted",opts.speed.toFixed(1)+"×");const speedField=label("Orbital speed",speed);speedField.append(speedLabel);visual.append(speedField);
  const toggles=element("div","osg-toggles");
  const checks={};
- for(const [key,title] of [["motion","Animate"],["edges","Connections"],["labels","Labels"],["glow","Glow"]]){
+ for(const [key,title] of [["motion","Animate"],["edges","Connections"],["allEdges","All connections"],["labels","Labels"],["glow","Glow"]]){
   const input=element("input","");input.type="checkbox";input.checked=opts[key];checks[key]=input;
   const l=element("label","osg-check");l.append(input,element("span","",title));toggles.append(l);
  }visual.append(toggles);
@@ -115,6 +115,7 @@ function mountView(root,api){
   const id=selected;if(source!=="vault"||!id)return;
   try{if(!await api.open(id))notify("Note no longer exists.");}catch{notify("Unable to open the note.");}
  }
+ function clearSelection(){unfocus();selected=null;hover=null;describe();request();}
  function choose(id,open=false){
   if(!graph.nodes.some(n=>n.id===id))return;
   unfocus();selected=id;if(!subset.nodes.some(n=>n.id===id)){search.value="";groupSelect.value="";rebuild();}else{describe();request();}if(open)void openSelected();
@@ -166,14 +167,14 @@ function mountView(root,api){
    if(dx||dy)unfocus();if(drag.pan){cam.x+=dx;cam.y+=dy;}else{cam.yaw+=dx*.006;cam.pitch=Math.max(.08,Math.min(1.55,cam.pitch+dy*.006));}request();
   }else{const n=nearest(points,x,y),id=n?.id||null;if(id!==hover){hover=id;canvas.style.cursor=n?"pointer":"grab";request();}}
  });
- canvas.addEventListener("pointerup",e=>{if(!drag||drag.id!==e.pointerId)return;const click=drag.dx+drag.dy<7;drag=null;if(click){const [x,y]=coords(e),n=nearest(points,x,y);if(n)choose(n.id);}});
+ canvas.addEventListener("pointerup",e=>{if(!drag||drag.id!==e.pointerId)return;const click=drag.dx+drag.dy<7;drag=null;if(click){const [x,y]=coords(e),n=nearest(points,x,y);if(n)choose(n.id);else clearSelection();}});
  canvas.addEventListener("pointercancel",()=>{drag=null;});
  canvas.addEventListener("lostpointercapture",()=>{drag=null;});
  canvas.addEventListener("pointerleave",()=>{hover=null;request();});
  canvas.addEventListener("dblclick",e=>{const [x,y]=coords(e),n=nearest(points,x,y);if(n)choose(n.id,true);});
  canvas.addEventListener("wheel",e=>{e.preventDefault();zoomBy(Math.exp(Math.max(-150,Math.min(150,-e.deltaY))*.002));},{passive:false});
  canvas.addEventListener("keydown",e=>{
-  const actions={ArrowLeft:()=>{cam.yaw-=.13;},ArrowRight:()=>{cam.yaw+=.13;},ArrowUp:()=>{cam.pitch=Math.max(.08,cam.pitch-.1);},ArrowDown:()=>{cam.pitch=Math.min(1.55,cam.pitch+.1);},"+":()=>zoomBy(1.2),"=":()=>zoomBy(1.2),"-":()=>zoomBy(1/1.2),Home:reset,Enter:()=>{void openSelected();}};
+  const actions={ArrowLeft:()=>{cam.yaw-=.13;},ArrowRight:()=>{cam.yaw+=.13;},ArrowUp:()=>{cam.pitch=Math.max(.08,cam.pitch-.1);},ArrowDown:()=>{cam.pitch=Math.min(1.55,cam.pitch+.1);},"+":()=>zoomBy(1.2),"=":()=>zoomBy(1.2),"-":()=>zoomBy(1/1.2),Home:reset,Escape:clearSelection,Enter:()=>{void openSelected();}};
   if(Object.hasOwn(actions,e.key)){e.preventDefault();if(e.key!=="Enter")unfocus();actions[e.key]();request();}
  });
  const ro=new win.ResizeObserver(request);ro.observe(stage);

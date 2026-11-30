@@ -44,6 +44,41 @@ async function main(){
   assert.match(result.count,/96 \/ 96 nodes/);assert.ok(result.canvas>100);assert.deepEqual(result.errors,[]);
   const shot=await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});fs.writeFileSync(path.join(dist,"preview-screenshot.png"),Buffer.from(shot.data,"base64"));
   const gpu=result.gpu==="visible";
+  assert.ok(gpu,"WebGL shader must be active for rotation verification");
+  await evaluate("(()=>{const motion=[...document.querySelectorAll('.osg-check')].find(l=>l.textContent==='Animate').querySelector('input');motion.checked=false;motion.dispatchEvent(new Event('change',{bubbles:true}));window.osgProbe={orient:[],angles:[],highlights:0,all:0};const g=WebGLRenderingContext.prototype,original=g.uniform3f;g.uniform3f=function(loc,a,b,c){osgProbe.orient.push([a,b,c]);return original.call(this,loc,a,b,c);};const c=CanvasRenderingContext2D.prototype,rotate=c.rotate,stroke=c.stroke;c.rotate=function(a){osgProbe.angles.push(a);return rotate.call(this,a);};c.stroke=function(...args){if(this.strokeStyle==='#efc69b'||this.strokeStyle==='#efc69bbb'||this.strokeStyle==='rgba(239, 198, 155, 0.733)')osgProbe.highlights++;if(this.strokeStyle==='#7c9acd30'||this.strokeStyle.startsWith('rgba(124, 154, 205,'))osgProbe.all++;return stroke.apply(this,args);};[...document.querySelectorAll('button')].find(b=>b.textContent==='Reset').click();})()");
+  await sleep(120);
+  const originalOrientation=await evaluate("osgProbe.orient.at(-1)");
+  assert.equal(originalOrientation.length,3);
+  const rect=await evaluate("(()=>{const r=document.querySelector('.osg-canvas').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};})()");
+  async function drag(dx,dy){
+   const x=rect.x+rect.w*.5,y=rect.y+rect.h*.5;
+   await send("Input.dispatchMouseEvent",{type:"mousePressed",x,y,button:"left",clickCount:1});
+   await send("Input.dispatchMouseEvent",{type:"mouseMoved",x:x+dx,y:y+dy,button:"left",buttons:1});
+   await send("Input.dispatchMouseEvent",{type:"mouseReleased",x:x+dx,y:y+dy,button:"left",clickCount:1});
+   await sleep(120);
+  }
+  await drag(160,-62);
+  const rotated=await evaluate("osgProbe.orient.at(-1)");
+  assert.ok(Math.abs(rotated[0]-originalOrientation[0])>.05&&Math.abs(rotated[1]-originalOrientation[1])>.05,"drag updates disk angle and inclination");
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Reset').click()");await sleep(100);
+  await evaluate("document.querySelector('.osg-result').click()");await sleep(100);
+  assert.ok(await evaluate("Boolean(document.querySelector('.osg-node-title'))"));
+  assert.ok(await evaluate("osgProbe.highlights>0"),"selected connections painted");
+  await evaluate("osgProbe.highlights=0;osgProbe.all=0");
+  const bx=rect.x+5,by=rect.y+rect.h-5;
+  await send("Input.dispatchMouseEvent",{type:"mousePressed",x:bx,y:by,button:"left",clickCount:1});
+  await send("Input.dispatchMouseEvent",{type:"mouseReleased",x:bx,y:by,button:"left",clickCount:1});
+  await sleep(120);
+  assert.equal(await evaluate("Boolean(document.querySelector('.osg-node-title'))"),false);
+  assert.equal(await evaluate("osgProbe.highlights"),0);assert.equal(await evaluate("osgProbe.all"),0);
+  await evaluate("document.querySelector('.osg-result').click();document.querySelector('.osg-canvas').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));");
+  assert.equal(await evaluate("Boolean(document.querySelector('.osg-node-title'))"),false);
+  await evaluate("(()=>{const c=[...document.querySelectorAll('.osg-check')].find(l=>l.textContent==='All connections').querySelector('input');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await sleep(120);assert.ok(await evaluate("osgProbe.all>0"),"all connections opt-in");
+  await evaluate("(()=>{const c=[...document.querySelectorAll('.osg-check')].find(l=>l.textContent==='All connections').querySelector('input');c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}));const s=[...document.querySelectorAll('select')][2];s.value='low';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await sleep(120);const fallbackAngle=await evaluate("osgProbe.angles.at(-1)");
+  await drag(-150,45);assert.ok(Math.abs((await evaluate("osgProbe.angles.at(-1)"))-fallbackAngle)>.05,"Canvas disk rotates too");
+  await evaluate("(()=>{const s=[...document.querySelectorAll('select')][2];s.value='balanced';s.dispatchEvent(new Event('change',{bubbles:true}));[...document.querySelectorAll('button')].find(b=>b.textContent==='Reset').click();})()");
   await evaluate("[...document.querySelectorAll('.osg-tab')].find(b=>b.textContent==='Appearance').click()");
   assert.equal(await evaluate("document.querySelector('.osg-results').hidden"),true);
   await evaluate("[...document.querySelectorAll('.osg-tab')].find(b=>b.textContent==='Explore').click()");
@@ -77,12 +112,12 @@ async function main(){
   assert.match(stressCount,/2200 \/ 2500 nodes/);assert.match(stressCount,/quality limit/);assert.ok(Number(stressCount.match(/(\d+) links/)[1])<=7000);
   await sleep(300);assert.equal(await evaluate("osgPreview.state.notices.length"),0);const stressMs=Date.now()-stressStart;
   await evaluate("[...document.querySelectorAll(\'button\')].find(b=>b.textContent===\'Clear import\').click()");
-  const saved=await evaluate("osgPreview.state.saved");assert.ok(saved.length>=7);assert.ok(saved.every(v=>Object.keys(v).every(k=>['mode','quality','motion','speed','edges','labels','glow'].includes(k))));
+  const saved=await evaluate("osgPreview.state.saved");assert.ok(saved.length>=7);assert.ok(saved.every(v=>Object.keys(v).every(k=>['mode','quality','motion','speed','edges','allEdges','labels','glow'].includes(k))));
   await evaluate("osgPreview.close()");assert.equal(await evaluate("osgPreview.root.childElementCount"),0);assert.equal(await evaluate("osgPreview.cache.size()+osgPreview.vault.size()"),0);
   await evaluate("osgPreview.open()");await sleep(150);assert.equal(await evaluate("osgPreview.cache.size()+osgPreview.vault.size()"),4);
   await evaluate("osgPreview.close()");assert.equal(await evaluate("osgPreview.cache.size()+osgPreview.vault.size()"),0);
   assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
-  const report={status:"PASS",synthetic:true,webglShaderVisible:gpu,stress:{inputNodes:2500,inputLinks:10000,renderedNodes:2200,renderedLinkCap:7000,elapsedMs:stressMs},requests,errors,checks:["preview mounted","96 nodes","canvas rendered","sidebar tabs","search","note open","camera focus","six modes","low-quality fallback","Graphify import and literal labels","no imported file open","clear import","vault event refresh","large graph cap (2500 input nodes, 10000 links)","preferences allowlist","close/reopen cleanup","zero page HTTP(S) attempts","zero uncaught exceptions"]};
+  const report={status:"PASS",synthetic:true,webglShaderVisible:gpu,stress:{inputNodes:2500,inputLinks:10000,renderedNodes:2200,renderedLinkCap:7000,elapsedMs:stressMs},requests,errors,checks:["preview mounted","96 nodes","canvas rendered","sidebar tabs","search","note open","camera focus","WebGL and Canvas disk camera rotation","empty-space and Escape deselection","selected-only and opt-in all connections","six modes","low-quality fallback","Graphify import and literal labels","no imported file open","clear import","vault event refresh","large graph cap (2500 input nodes, 10000 links)","preferences allowlist","close/reopen cleanup","zero page HTTP(S) attempts","zero uncaught exceptions"]};
   fs.writeFileSync(path.join(dist,"browser-report.json"),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
  }finally{socket?.close();child.kill();await sleep(400);try{fs.rmSync(profile,{recursive:true,force:true,maxRetries:3,retryDelay:200});}catch{}}
 }

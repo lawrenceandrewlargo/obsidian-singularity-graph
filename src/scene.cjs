@@ -28,6 +28,14 @@ function createScene(nodes,mode){
   return {...n,x:x??Math.cos(a)*r,y,z:z??Math.sin(a)*r,color:color(n.folder),seed};
  });
 }
+function diskOrientation(camera,time=0){
+ // A slightly tilted world-space disk normal, transformed by the same orbit camera as the notes.
+ const yaw=camera.yaw+time*.11,pitch=camera.pitch;
+ const nx=.25*Math.cos(yaw)-.18*Math.sin(yaw),z=.25*Math.sin(yaw)+.18*Math.cos(yaw);
+ const ny=.95*Math.cos(pitch)-z*Math.sin(pitch),nz=.95*Math.sin(pitch)+z*Math.cos(pitch);
+ const length=Math.hypot(nx,ny,nz);
+ return {angle:Math.atan2(-nx,ny),aspect:Math.max(.075,Math.min(1,Math.abs(nz)/length)),phase:yaw};
+}
 function project(scene,camera,width,height,time,mode){
  const scale=Math.min(width,height)*.44*camera.zoom;
  const yaw=camera.yaw+time*(mode==="singularity"?.11:mode==="cyberspace"?0:.07),pitch=camera.pitch;
@@ -46,4 +54,4 @@ function nearest(points,x,y,max=15){
  return hit;
 }
 function camera(){return {yaw:0,pitch:.63,zoom:1,x:0,y:0};}
-module.exports={color,selectGraph,createScene,project,nearest,camera};
+module.exports={color,selectGraph,createScene,project,nearest,camera,diskOrientation};
