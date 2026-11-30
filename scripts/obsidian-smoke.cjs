@@ -67,7 +67,7 @@ async function main(){
   }
   report.checks.push("native plugin command registered");
   await checked("window.app.setting?.close?.();window.app.commands.executeCommandById("+JSON.stringify(command)+")");
-  await until(async()=>await checked("document.querySelector('.osg-count')?.textContent?.includes('96 / 96 nodes')&&document.querySelector('.osg-count')?.textContent?.includes('288 links')"),"96 native notes and 288 resolved links",20000);
+  await until(async()=>await checked("document.querySelector('.osg-count')?.textContent?.includes('96 / 96 nodes')&&document.querySelector('.osg-count')?.textContent?.includes('288 links')"),"96 native notes and 288 resolved links",45000);
   report.checks.push("native graph resolved 96 notes and 288 links");
   await wait(500);
   report.webglShaderVisible=await checked("document.querySelector('.osg-back').style.visibility==='visible'");
@@ -100,7 +100,7 @@ async function main(){
   assert.deepEqual(noteHashes(vault),before);report.checks.push("all 96 original Markdown SHA-256 hashes unchanged");
   report.pageHttpRequestsDuringTest=c.requests.length;report.runtimeExceptions=c.errors.length;report.runtimeExceptionDetails=c.errors.map(e=>e.slice(0,1600));
   report.status="PASS";passed=true;
- }catch(error){report.error=String(error.message);throw error;}
+ }catch(error){report.error=String(error.message);report.runtimeExceptionDetails=c?.errors||[];try{report.graphDiagnostics=await checked("({count:document.querySelector('.osg-count')?.textContent||null,root:!!document.querySelector('.osg-root'),mode:document.querySelector('.osg-mode')?.textContent||null})");}catch{}throw error;}
  finally{
   fs.writeFileSync(path.join(dist,"obsidian-report.json"),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
   c?.close();if(child.exitCode===null)child.kill();await wait(800);

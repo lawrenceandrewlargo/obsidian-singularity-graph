@@ -14,6 +14,7 @@ function mountView(root,api){
  let opts=settings(api.prefs),cam=camera(),vaultGraph={nodes:[],edges:[]},imported=null,source="vault";
  let graph=vaultGraph,selected=null,hover=null,subset={nodes:[],edges:[],matched:0,matchedEdges:0,total:0},scene=[],points=[];
  let disposed=false,raf=null,refreshTimer=null,last=0,sim=0,dirty=true,visible=true,importVersion=0,drag=null,renderer=null,focusId=null,focusZoom=1.8,focusAnimating=false;
+ if(opts.mode==="singularity")cam.pitch=.38;
  const motionQuery=win.matchMedia?.("(prefers-reduced-motion: reduce)");
  if(motionQuery?.matches&&!api.motionExplicit)opts.motion=false;
  const header=element("header","osg-header"),brand=element("div","osg-brand"),mark=element("span","osg-mark","◉");
@@ -29,7 +30,7 @@ function mountView(root,api){
  hud.append(modeText,count);stage.append(hud,hint);
  const nav=element("div","osg-nav");
  const unfocus=()=>{focusId=null;focusAnimating=false;};
- const reset=()=>{unfocus();cam=camera();sim=0;last=0;request();};
+ const reset=()=>{unfocus();cam=camera();if(opts.mode==="singularity")cam.pitch=.38;sim=0;last=0;request();};
  const zoomBy=f=>{unfocus();cam.zoom=Math.max(.45,Math.min(5,cam.zoom*f));request();};
  nav.append(button("−",()=>zoomBy(1/1.22)),button("+",()=>zoomBy(1.22)),button("Reset",reset));stage.append(nav);
  const sidebar=element("aside","osg-sidebar"),controls=element("div","osg-controls");
@@ -39,7 +40,7 @@ function mountView(root,api){
  const importButton=button("Import Graphify JSON",()=>file.click());const clearButton=button("Clear import",()=>{importVersion++;imported=null;sourceSelect.options[1].disabled=true;setSource("vault");});clearButton.disabled=true;
  const dataActions=element("div","osg-inline");dataActions.append(importButton,clearButton);
  data.append(label("Source",sourceSelect),dataActions,file);
- const visual=section("02 / Appearance"),modeSelect=select(MODES.map(m=>[m,MODE_LABELS[m]]),opts.mode),quality=select([["low","Low · 24 FPS"],["balanced","Balanced · 45 FPS"],["ultra","Ultra · 60 FPS"]],opts.quality);
+ const visual=section("02 / Appearance"),modeSelect=select(MODES.map(m=>[m,MODE_LABELS[m]]),opts.mode),quality=select([["low","Low · 24 FPS"],["balanced","Balanced · 45 FPS"],["ultra","Ultra - 60 FPS"],["cinematic","Cinematic - 30 FPS"]],opts.quality);
  visual.append(label("Universe",modeSelect),label("Graphics quality",quality));
  const speed=element("input","osg-range");speed.type="range";speed.min="0";speed.max="2";speed.step=".1";speed.value=String(opts.speed);
  const speedLabel=element("span","osg-muted",opts.speed.toFixed(1)+"×");const speedField=label("Orbital speed",speed);speedField.append(speedLabel);visual.append(speedField);

@@ -33,7 +33,7 @@ function createRenderer(canvas,back){
   let gpu=false;
   if(opts.mode==="singularity"&&opts.quality!=="low"&&!glFailed){
    if(!gl){gl=createGL(back);if(!gl)glFailed=true;}
-   if(gl)gpu=gl.draw(pw,ph,cx*dpr,cy*dpr,time,camera.zoom,opts.glow,disk);
+   if(gl)gpu=gl.draw(pw,ph,cx*dpr,cy*dpr,time,camera.zoom,opts.glow,disk,opts.quality==="cinematic"?3:opts.quality==="ultra"?2:1);
   }
   back.style.visibility=gpu?"visible":"hidden";
   if(!gpu)background(ctx,w,h,cx,cy,time,opts,q);

@@ -61,6 +61,12 @@ async function main(){
   const rotated=await evaluate("osgProbe.orient.at(-1)");
   assert.equal(rotated[0],0);assert.ok(Math.abs(rotated[2]-originalOrientation[2])>.05&&Math.abs(rotated[1]-originalOrientation[1])>.05,"drag updates disk phase and shared inclination");
   const tilted=await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});fs.writeFileSync(path.join(dist,"preview-tilted.png"),Buffer.from(tilted.data,"base64"));
+  await evaluate("(()=>{const s=[...document.querySelectorAll('select')][2];s.value='cinematic';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await sleep(350);
+  assert.equal(await evaluate("document.querySelector('.osg-back').style.visibility"),"visible");
+  assert.equal(await evaluate("[...document.querySelectorAll('select')][2].value"),"cinematic");
+  const cinema=await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});fs.writeFileSync(path.join(dist,"preview-cinematic.png"),Buffer.from(cinema.data,"base64"));
+  await evaluate("(()=>{const s=[...document.querySelectorAll('select')][2];s.value='balanced';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
   await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Reset').click()");await sleep(100);
   await evaluate("document.querySelector('.osg-result').click()");await sleep(100);
   assert.ok(await evaluate("Boolean(document.querySelector('.osg-node-title'))"));
@@ -118,7 +124,7 @@ async function main(){
   await evaluate("osgPreview.open()");await sleep(150);assert.equal(await evaluate("osgPreview.cache.size()+osgPreview.vault.size()"),4);
   await evaluate("osgPreview.close()");assert.equal(await evaluate("osgPreview.cache.size()+osgPreview.vault.size()"),0);
   assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
-  const report={status:"PASS",synthetic:true,webglShaderVisible:gpu,stress:{inputNodes:2500,inputLinks:10000,renderedNodes:2200,renderedLinkCap:7000,elapsedMs:stressMs},requests,errors,checks:["preview mounted","96 nodes","canvas rendered","sidebar tabs","search","note open","camera focus","WebGL and Canvas shared orbital inclination and phase","empty-space and Escape deselection","selected-only and opt-in all connections","six modes","low-quality fallback","Graphify import and literal labels","no imported file open","clear import","vault event refresh","large graph cap (2500 input nodes, 10000 links)","preferences allowlist","close/reopen cleanup","zero page HTTP(S) attempts","zero uncaught exceptions"]};
+  const report={status:"PASS",synthetic:true,webglShaderVisible:gpu,stress:{inputNodes:2500,inputLinks:10000,renderedNodes:2200,renderedLinkCap:7000,elapsedMs:stressMs},requests,errors,checks:["preview mounted","96 nodes","canvas rendered","sidebar tabs","search","note open","camera focus","Cinematic preset rendering","WebGL and Canvas shared orbital inclination and phase","empty-space and Escape deselection","selected-only and opt-in all connections","six modes","low-quality fallback","Graphify import and literal labels","no imported file open","clear import","vault event refresh","large graph cap (2500 input nodes, 10000 links)","preferences allowlist","close/reopen cleanup","zero page HTTP(S) attempts","zero uncaught exceptions"]};
   fs.writeFileSync(path.join(dist,"browser-report.json"),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
  }finally{socket?.close();child.kill();await sleep(400);try{fs.rmSync(profile,{recursive:true,force:true,maxRetries:3,retryDelay:200});}catch{}}
 }

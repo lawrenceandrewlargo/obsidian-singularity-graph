@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 - volumetric cinematic black hole
+
+- Procedural finite-thickness plasma, depth sampling at low inclination, broad lensed images and shared orbit geometry.
+- Cinematic quality preset with bounded sample count and a 30 FPS target; no textures or third-party packages.
+- Shallower initial Singularity viewing angle; original Obsidian graph remains untouched.
+
 ## 1.2.0 — cinematic orbital disk
 
 - Coplanar note orbits, disk and perspective guides; consistent camera inclination and yaw.

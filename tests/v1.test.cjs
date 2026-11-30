@@ -55,3 +55,8 @@ test("singularity nodes, accretion disk and perspective guides are coplanar",()=
   }
  }
 });
+test("cinematic quality is allowlisted and bounded",()=>{
+ const {settings,QUALITY}=require("../src/settings.cjs");
+ assert.equal(settings({quality:"cinematic"}).quality,"cinematic");
+ assert.equal(QUALITY.cinematic.fps,30);assert.ok(QUALITY.cinematic.nodes<=2200&&QUALITY.cinematic.edges<=7000);
+});
