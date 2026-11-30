@@ -25,3 +25,6 @@ The official custom-view lifecycle is documented at https://docs.obsidian.md/plu
 ## 1.1.0 interaction update
 
 13/13 unit tests, 21/21 browser checks and 9/9 isolated native Obsidian checks passed. Browser checks use actual mouse drag and empty-space clicks, inspect WebGL orientation uniforms and Canvas rotation, and verify selected-only connections, Escape deselection and opt-in all connections. The final browser and native checks observed zero page HTTP(S) requests or uncaught runtime exceptions; all 96 original synthetic note hashes remained unchanged. No existing personal vault was modified.
+## 1.2.0 cinematic orbital disk update
+
+14/14 unit tests and the Chromium smoke suite passed, including shared disk/orbit inclination, WebGL rendering, Canvas fallback, selection clearing, and the capped 2,500-node synthetic graph. All nine isolated native Obsidian checks passed; all 96 original synthetic Markdown hashes remained unchanged and zero HTTP(S) requests were observed. One native runtime exception originated in Obsidian's own status updater (`t.webContents.getZoomFactor is not a function`); the plugin continued functioning. No existing vault was modified. The procedural lensing is an artistic approximation, not a physical simulation. Package: `dist/obsidian-singularity-graph-1.2.0.zip`.

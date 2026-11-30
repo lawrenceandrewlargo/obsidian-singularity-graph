@@ -35,8 +35,23 @@ test("disk orientation changes with yaw and pitch while remaining finite",()=>{
  const {diskOrientation}=require("../src/scene.cjs");
  const base=camera(),a=diskOrientation(base);
  const b=diskOrientation({...base,yaw:1,pitch:.25});
- assert.ok(Math.abs(a.angle-b.angle)>.05);
+ assert.equal(a.angle,0);assert.equal(b.angle,0);assert.ok(Math.abs(a.phase-b.phase)>.05);
  assert.ok(Math.abs(a.aspect-b.aspect)>.05);
  for(let i=0;i<100;i++){const v=diskOrientation({...base,yaw:i*.2,pitch:.08+i*.014});assert.ok(Number.isFinite(v.angle)&&v.aspect>=.075&&v.aspect<=1);}
  assert.equal(settings({}).allEdges,false);assert.equal(settings({allEdges:true}).allEdges,true);
+});
+test("singularity nodes, accretion disk and perspective guides are coplanar",()=>{
+ const {orbitEllipse,diskOrientation}=require("../src/scene.cjs");
+ const scene=createScene(nodes,"singularity");
+ assert.ok(scene.every(n=>n.y===0&&Math.hypot(n.x,n.z)>=.66));
+ for(const pitch of [.08,.25,.63,1.2,1.55]){
+  const cam={...camera(),pitch,yaw:.8,zoom:1.5,x:13,y:-20};
+  assert.equal(diskOrientation(cam).aspect,Math.sin(pitch));
+  for(const r of [.23,.55,.83,1.17]){
+   const e=orbitEllipse(cam,1200,800,r);
+   const ring=Array.from({length:24},(_,i)=>({x:r*Math.cos(i*Math.PI/12),y:0,z:r*Math.sin(i*Math.PI/12),degree:1}));
+   const projected=project(ring,cam,1200,800,1.2,"singularity");
+   for(const p of projected)assert.ok(Math.abs(((p.sx-e.x)/e.rx)**2+((p.sy-e.y)/e.ry)**2-1)<1e-8);
+  }
+ }
 });

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — cinematic orbital disk
+
+- Coplanar note orbits, disk and perspective guides; consistent camera inclination and yaw.
+- Higher-detail procedural plasma filaments, differential rotation, warmer photon ring, lensed arcs and filmic exposure.
+- Occlude distant nodes behind the event horizon; perspective-correct Canvas fallback.
+
 ## 1.1.0 — camera and connection interaction
 
 - Black hole accretion disk orientation follows graph camera yaw and pitch in WebGL and Canvas fallback.

@@ -20,6 +20,7 @@ function createScene(nodes,mode){
   const seed=hash(n.id),rand=(seed%10007)/10007,theta=i*2.399963229728653;
   const fraction=Math.sqrt((i+1)/Math.max(1,nodes.length));
   let r=.44+.59*fraction,y=(rand-.5)*.22,a=theta, x,z;
+  if(mode==="singularity"){r=.66+.51*fraction;y=0;}
   if(mode==="galaxy"){a=(i%5)*TAU/5+fraction*4.6+(rand-.5)*.5;r=.16+.93*fraction;y=(rand-.5)*.18;}
   if(mode==="solar"){a=g*TAU/Math.max(1,groups.length)+j*2.4*.08;r=.35+.64*(g+1)/Math.max(1,groups.length)+.06*(rand-.5);y=(rand-.5)*.13;}
   if(mode==="constellation"){a=g*TAU/Math.max(1,groups.length);const cr=.45+.28*(g%3)/2;x=Math.cos(a)*cr+Math.cos(j*2.4)*(.08+.14*rand);z=Math.sin(a)*cr+Math.sin(j*2.4)*(.08+.14*rand);y=(rand-.5)*.7;}
@@ -29,12 +30,13 @@ function createScene(nodes,mode){
  });
 }
 function diskOrientation(camera,time=0){
- // A slightly tilted world-space disk normal, transformed by the same orbit camera as the notes.
- const yaw=camera.yaw+time*.11,pitch=camera.pitch;
- const nx=.25*Math.cos(yaw)-.18*Math.sin(yaw),z=.25*Math.sin(yaw)+.18*Math.cos(yaw);
- const ny=.95*Math.cos(pitch)-z*Math.sin(pitch),nz=.95*Math.sin(pitch)+z*Math.cos(pitch);
- const length=Math.hypot(nx,ny,nz);
- return {angle:Math.atan2(-nx,ny),aspect:Math.max(.075,Math.min(1,Math.abs(nz)/length)),phase:yaw};
+ // All Singularity notes, disk and orbit guides share the world XZ plane.
+ return {angle:0,aspect:Math.sin(camera.pitch),phase:camera.yaw+time*.11};
+}
+function orbitEllipse(camera,w,h,r){
+ const s=Math.min(w,h)*.44*camera.zoom,k=r*Math.cos(camera.pitch)/3.4;
+ const denom=1-k*k;
+ return {x:w/2+camera.x,y:h/2+camera.y+s*r*Math.sin(camera.pitch)*k/denom,rx:s*r/Math.sqrt(denom),ry:s*r*Math.sin(camera.pitch)/denom};
 }
 function project(scene,camera,width,height,time,mode){
  const scale=Math.min(width,height)*.44*camera.zoom;
@@ -54,4 +56,4 @@ function nearest(points,x,y,max=15){
  return hit;
 }
 function camera(){return {yaw:0,pitch:.63,zoom:1,x:0,y:0};}
-module.exports={color,selectGraph,createScene,project,nearest,camera,diskOrientation};
+module.exports={color,selectGraph,createScene,project,nearest,camera,diskOrientation,orbitEllipse};
