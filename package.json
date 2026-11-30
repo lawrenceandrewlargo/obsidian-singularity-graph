@@ -1,0 +1,6 @@
+{
+  "name": "obsidian-singularity-graph",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline, privacy-first Obsidian graph visualization."
+}

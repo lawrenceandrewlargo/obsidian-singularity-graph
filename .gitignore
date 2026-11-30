@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+*.local
+.obsidian/
+**/.obsidian/
+private/
+local-notes/
+graphify-out/
+.DS_Store
+Thumbs.db
